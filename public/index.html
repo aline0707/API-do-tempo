@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Clima Iadigi</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; transition: background 0.5s; background: #e0e0e0; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; width: 300px; }
+        input { width: 90%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        button { width: 100%; padding: 12px; background: #0078d4; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        #info { margin-top: 25px; display: none; }
+        .temp { font-size: 3.5rem; margin: 10px 0; color: #222; }
+        .dica { color: #555; background: #f9f9f9; padding: 10px; border-radius: 8px; font-size: 0.9rem; }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Clima Agora</h2>
+        <input type="text" id="cidade" placeholder="Ex: Sumaré">
+        <button onclick="buscar()">Consultar</button>
+        <div id="info">
+            <h3 id="cidadeNome"></h3>
+           <div class="temp" id="tempValor"></div>
+            <p class="dica" id="dicaTexto"></p>
+            <hr>
+<h4>Previsão para os próximos dias:</h4>
+<div id="listaPrevisao" style="text-align: left; font-size: 0.9rem;"></div>
+        </div>
+    </div>
+    
+<script>
+async function buscar() {
+    const cidade = document.getElementById('cidade').value;
+    const infoDiv = document.getElementById('info');
+    const listaDiv = document.getElementById('listaPrevisao');
+    
+    try {
+        const res = await fetch(`/clima?cidade=${cidade}`);
+        const d = await res.json();
+        
+        if (d.erro) { alert(d.erro); return; }
+
+        // Preenche campos principais
+        document.getElementById('cidadeNome').innerText = `${d.cidade}, ${d.estado}`;
+        document.getElementById('tempValor').innerText = d.temperatura + '°C';
+        
+        // Dica de chuva
+        const dica = d.chuva_hoje > 50 ? "☔ Grande chance de chuva! Leve guarda-chuva." : "🌤️ Pouca chance de chuva.";
+        document.getElementById('dicaTexto').innerText = dica;
+
+        // Lista de próximos dias
+        listaDiv.innerHTML = ""; 
+        d.proximos_dias.forEach(dia => {
+            const icone = dia.chuva > 50 ? '☔' : '☀️';
+            listaDiv.innerHTML += `
+                <div style="display:flex; justify-content: space-between; padding: 5px; border-bottom: 1px solid #eee">
+                    <span>${dia.data.split('-').reverse().slice(0,2).join('/')}</span>
+                    <span>${icone} ${dia.chuva}%</span>
+                    <span>${dia.max}° / ${dia.min}°</span>
+                </div>`;
+        });
+
+        infoDiv.style.display = 'block';
+        document.body.style.background = d.temperatura > 25 ? '#ffcc80' : '#bbdefb';
+
+    } catch (err) {
+        alert("Erro ao conectar com o servidor.");
+    }
+}
+</script>
+    
+</body>
+</html>
+<!-- // No seu script dentro do index.html, altere esta linha:
+document.getElementById('tempValor').innerText = d.temperatura + '°C'; 
+
+// E no HTML, certifique-se de que a div está vazia:
+// <div class="temp" id="tempValor"></div> -->
